@@ -1,0 +1,6 @@
+*.conf
+*.key
+*.pem
+key.txt
+.env
+.DS_Store

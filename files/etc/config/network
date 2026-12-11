@@ -1,0 +1,66 @@
+package network
+
+config interface 'loopback'
+	option device 'lo'
+	option proto 'static'
+	list ipaddr '127.0.0.1/8'
+
+config device
+	option name 'br-lan'
+	option type 'bridge'
+
+config interface 'lan'
+	option device 'br-lan'
+	option proto 'static'
+	list ipaddr '192.168.8.1/24'
+
+config interface 'nordlynx'
+	option proto 'wireguard'
+	option private_key ''
+	option disabled '1'
+	option mtu '1420'
+	list addresses '10.5.0.2/16'
+
+config wireguard_nordlynx 'nordpeer'
+	option public_key ''
+	option endpoint_host ''
+	option endpoint_port '51820'
+	option persistent_keepalive '25'
+	option route_allowed_ips '0'
+	list allowed_ips '0.0.0.0/0'
+
+config route 'lan_t100'
+	option interface 'nordlynx'
+	option target '0.0.0.0/0'
+	option table '100'
+
+config route 'lan_t100_blackhole'
+	option type 'unreachable'
+	option target '0.0.0.0/0'
+	option table '100'
+	option metric '4000'
+
+config route 'norddns1'
+	option interface 'nordlynx'
+	option target '103.86.96.100/32'
+
+config route 'norddns2'
+	option interface 'nordlynx'
+	option target '103.86.99.100/32'
+
+config rule 'lan_lookup'
+	option in 'lan'
+	option lookup '100'
+	option priority '100'
+
+config interface 'wan'
+	option proto 'dhcp'
+	option peerdns '0'
+	option metric '5'
+	option disabled '0'
+	option device 'eth0'
+
+config interface 'wan6'
+	option proto 'dhcpv6'
+	option disabled '1'
+	option device 'eth0'

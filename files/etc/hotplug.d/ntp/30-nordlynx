@@ -1,0 +1,35 @@
+#!/bin/sh
+[ "$ACTION" = "step" ] || [ "$ACTION" = "stratum" ] || exit 0
+mkdir -p /var/state
+touch /var/state/nordlynx-ntp-synced
+key=$(uci -q get network.nordlynx.private_key || true)
+[ -n "$key" ] || exit 0
+hs=$(wg show nordlynx latest-handshakes 2>/dev/null | awk 'NR==1 {print $2}')
+now=$(date +%s)
+off=$(printf '%s' "${offset:-0}" | awk '{ if ($1 > 0) printf "%d", $1; else print 0; }')
+[ -n "$off" ] || off=0
+if [ -n "$hs" ] && [ "$hs" != 0 ]; then
+  age=$((now - hs - off))
+  [ "$age" -lt 0 ] && age=0
+  up=$(ifstatus nordlynx 2>/dev/null | jsonfilter -e '@.uptime' 2>/dev/null || echo 0)
+  [ -n "$up" ] || up=0
+  if [ "$up" -gt 0 ] && [ "$up" -lt 150 ]; then
+    logger -t nordlynx-ntp "handshake exists and nordlynx up ${up}s < 150 — skip ifup"
+    exit 0
+  fi
+  if ping -I nordlynx -c 1 -W 3 1.1.1.1 >/dev/null 2>&1; then
+    logger -t nordlynx-ntp "ping via nordlynx ok — skip ifup"
+    exit 0
+  fi
+  if [ "$age" -lt 180 ]; then
+    logger -t nordlynx-ntp "handshake fresh (age ${age}s after offset) — skip ifup"
+    exit 0
+  fi
+else
+  if ping -I nordlynx -c 1 -W 3 1.1.1.1 >/dev/null 2>&1; then
+    logger -t nordlynx-ntp "ping via nordlynx ok — skip ifup"
+    exit 0
+  fi
+fi
+logger -t nordlynx-ntp "clock valid (ntpd $ACTION), no usable handshake — ifup nordlynx"
+ifup nordlynx
