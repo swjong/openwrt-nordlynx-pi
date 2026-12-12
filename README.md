@@ -118,6 +118,8 @@ logread -e nordlynx
 
 The watchdog runs every minute. It waits out the first 90 seconds of boot, waits for NTP for up to 10 minutes, and restarts the tunnel when the handshake is older than 180 seconds or three tunnel pings fail. It does not touch the tunnel until a private key is set.
 
+`lan-bridge-check.sh` runs every minute too. If `br-lan` is missing `192.168.8.1/24`, it runs `ifdown lan` then `ifup lan`. That covers a wifi reload that leaves the bridge with no address.
+
 ## Files
 
 | Path on the Pi | Role |
@@ -128,8 +130,9 @@ The watchdog runs every minute. It waits out the first 90 seconds of boot, waits
 | `/etc/config/wireless` | SSID `OpenWrt-Pi` |
 | `/etc/config/system` | NTP servers |
 | `/usr/bin/nordlynx-watchdog.sh` | Tunnel and WAN recovery |
+| `/usr/bin/lan-bridge-check.sh` | Restore `192.168.8.1/24` if a wifi reload drops it |
 | `/etc/hotplug.d/ntp/30-nordlynx` | Bring the tunnel up after the clock steps |
-| `/etc/crontabs/root` | `* * * * * /usr/bin/nordlynx-watchdog.sh` |
+| `/etc/crontabs/root` | Watchdog and LAN bridge check, each every minute |
 | `/usr/bin/nordlynx-apply-conf.sh` | Install your Nord config |
 | `/etc/sysupgrade.conf` | Keeps the scripts, cron, and `/root/log/` across an upgrade |
 

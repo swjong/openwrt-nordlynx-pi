@@ -37,6 +37,7 @@ copy_file() {
 }
 
 copy_file files/usr/bin/nordlynx-watchdog.sh /usr/bin/nordlynx-watchdog.sh 755
+copy_file files/usr/bin/lan-bridge-check.sh /usr/bin/lan-bridge-check.sh 755
 copy_file files/usr/bin/nordlynx-apply-conf.sh /usr/bin/nordlynx-apply-conf.sh 755
 copy_file files/etc/hotplug.d/ntp/30-nordlynx /etc/hotplug.d/ntp/30-nordlynx 755
 copy_file files/etc/config/network /etc/config/network 644
@@ -54,6 +55,9 @@ mkdir -p /root/log /var/state /etc/crontabs
 touch /etc/crontabs/root
 if ! grep -q '/usr/bin/nordlynx-watchdog.sh' /etc/crontabs/root 2>/dev/null; then
   echo '* * * * * /usr/bin/nordlynx-watchdog.sh' >> /etc/crontabs/root
+fi
+if ! grep -q '/usr/bin/lan-bridge-check.sh' /etc/crontabs/root 2>/dev/null; then
+  echo '* * * * * /usr/bin/lan-bridge-check.sh' >> /etc/crontabs/root
 fi
 /etc/init.d/cron enable
 /etc/init.d/cron restart || true

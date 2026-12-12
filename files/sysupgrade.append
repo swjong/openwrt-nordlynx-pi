@@ -1,5 +1,6 @@
 /etc/hotplug.d/ntp/30-nordlynx
 /usr/bin/nordlynx-watchdog.sh
+/usr/bin/lan-bridge-check.sh
 /usr/bin/nordlynx-apply-conf.sh
 /etc/crontabs/root
 /root/log/
